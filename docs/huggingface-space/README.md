@@ -1,5 +1,5 @@
 ---
-title: DGAF — Governed Agent Proof of Operation
+title: AGO — Governed Agent Proof of Operation
 emoji: 🧭
 colorFrom: indigo
 colorTo: gray
@@ -15,18 +15,18 @@ tags:
   - evaluation
   - ai-safety
   - reproducibility
-short_description: DGAF governed-action proof with receipts and claim limits.
+short_description: AGO governed-action proof with receipts and claim limits.
 ---
 
-## DGAF — Governed Agent Proof of Operation
+## AGO — Governed Agent Proof of Operation
 
-This Static Space is a presentation layer for **Dynamic Governance Agentic Formation (DGAF)**.
+This Static Space is a presentation layer for **Agentic Governance Orchestrator (AGO)**, formerly DGAF.
 
-It does not execute DGAF governance logic and it does not create authority. Its purpose is to give evaluators a concise entrypoint into the accepted public proof-of-operation.
+It does not execute AGO governance logic and it does not create authority. Its purpose is to give evaluators a concise entrypoint into the accepted public proof-of-operation.
 
 ## Start here
 
-1. Open the **[live DGAF proof-of-operation](https://project-7ybao.vercel.app/demo)**.
+1. Open the **[live AGO proof-of-operation](https://project-7ybao.vercel.app/demo)**.
 2. Run **Allowed action** and confirm an execution receipt with a verified postcondition.
 3. Run **Revoked authority** and confirm `AUTHORIZATION_REVOKED` with no execution receipt.
 4. Return here for the evidence identity and claim ceiling.
@@ -59,5 +59,5 @@ This is a same-system bounded engineering demonstration. It is not independent v
 
 ## Source
 
-- [DGAF-Framework on GitHub](https://github.com/ndrorchestration/DGAF-Framework)
-- [Public demo walkthrough](https://github.com/ndrorchestration/DGAF-Framework/blob/main/docs/DEMO_WALKTHROUGH.md)
+- [Agentic Governance Orchestrator on GitHub](https://github.com/ndrorchestration/Agentic-Governance-Orchestrator)
+- [Public demo walkthrough](https://github.com/ndrorchestration/Agentic-Governance-Orchestrator/blob/main/docs/DEMO_WALKTHROUGH.md)
