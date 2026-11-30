@@ -1,15 +1,15 @@
 # PPTL Python Harness
 
 **Phi-Pentagon Topology Lab — Multi-Agent Governance Harness**
-DGAF-governed · functional authority resolves through the role/capability registry · NDR pattern registry
+AGO-governed · functional authority resolves through the role/capability registry · NDR pattern registry
 
-![pptl-ci](https://github.com/ndrorchestration/DGAF-Framework/actions/workflows/pptl-ci.yml/badge.svg)
+![pptl-ci](https://github.com/ndrorchestration/Agentic-Governance-Orchestrator/actions/workflows/pptl-ci.yml/badge.svg)
 
 ---
 
 ## Compatibility identity boundary
 
-Agentic Governance Orchestrator is the proposed successor display name for DGAF. This naming candidate does not change the Phi-Pentagon Topology Lab, its treatment/node labels, source paths, authority contracts, or scientific evidence.
+Agentic Governance Orchestrator (AGO), formerly DGAF, is the current project identity. The rename does not change the Phi-Pentagon Topology Lab, its treatment/node labels, source paths, authority contracts, or scientific evidence.
 
 The names `Apogee`, `Reson`, `Sentinel`, `DemiJoule`, and `Herald` in the PPTL topology are **stable experimental/compatibility node identifiers**. They are retained because experiment fixtures, routing tests, and APIs consume them as treatment/node labels. They do **not** create current governance authority.
 
@@ -161,7 +161,7 @@ injected-Herald/RAG `run()` architecture and is not part of the current API.
 ## Related Repos
 
 - **Dashboard:** [pptl-governance-dashboard](https://github.com/ndrorchestration/pptl-governance-dashboard)
-- **DGAF core:** [DGAF-Framework](https://github.com/ndrorchestration/DGAF-Framework)
+- **AGO core:** [Agentic Governance Orchestrator](https://github.com/ndrorchestration/Agentic-Governance-Orchestrator)
 
 ---
 *Session S040 — Triad-C stack · Herald trace · 3-gate governance · parametrized test corpora · tri-phase CI*
