@@ -1,4 +1,4 @@
-# docs/drafts — DGAF Staging Layer
+# docs/drafts — AGO Staging Layer
 
 **Status:** Project-local staging/documentation area. Contents are drafts unless independently promoted and evidenced.
 
@@ -10,7 +10,7 @@
 
 ## Purpose
 
-This directory is a staging area for DGAF governance artifacts that have been created but not yet promoted into the project's current documentation set.
+This directory is a staging area for AGO governance artifacts that have been created but not yet promoted into the project's current documentation set.
 
 Presence here signals **draft/in-review status**. Promotion to a named `docs/` location is a project workflow action; it does not by itself establish external certification, independent validation, or governance authority.
 
