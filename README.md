@@ -1,9 +1,9 @@
 
 # Agentic Governance Orchestrator
 
-> **Identity transition candidate — not yet adopted.** This branch proposes a new display name for the existing DGAF project. Repository paths, identifiers, historical records, scientific status, and authorization contracts are unchanged. No claim of trademark clearance or orchestration maturity follows from this proposal.
+> **Identity:** Agentic Governance Orchestrator (AGO), formerly DGAF. The owner-confirmed repository rename preserves repository ID 1121922191. Historical records, legacy machine identifiers, scientific status and authorization contracts remain unchanged. No claim of trademark clearance or orchestration maturity follows from the rename.
 
-**Agentic Governance Orchestrator** is the proposed successor display name for Dynamic Governance Agentic Formation (DGAF), an experimental evidence-bound agentic governance and orchestration system. The formal identity cutover remains pending; current repository and machine-readable identifiers remain controlling. It treats **capability, evidence, verification, authority, and permission to act as separate machine-relevant states** rather than assuming that one implies another.
+**Agentic Governance Orchestrator (AGO)**, formerly Dynamic Governance Agentic Formation (DGAF), is an experimental evidence-bound agentic governance and orchestration system. Legacy machine-readable identifiers remain controlling within their existing contracts. It treats **capability, evidence, verification, authority, and permission to act as separate machine-relevant states** rather than assuming that one implies another.
 
 In plain English: an agent may be able to do something and still be blocked from doing it; a system may pass engineering tests and still be blocked from claiming that it is empirically validated.
 
@@ -11,9 +11,9 @@ In plain English: an agent may be able to do something and still be blocked from
 
 **Agentic Governance Orchestrator — evidence-bound governance and assurance for agentic AI.**
 
-For proposed public and product positioning, the Agentic Governance Orchestrator is framed within **Agentic AI Assurance / AI Governance & Assurance**: an experimental **Evidence & Authorization Assurance Layer** with an **Assurance Control Plane** architecture, **evidence-bound Governance-as-Code** implementation model, and **epistemic transition control** as its technical thesis.
+For public and product positioning, the Agentic Governance Orchestrator is framed within **Agentic AI Assurance / AI Governance & Assurance**: an experimental **Evidence & Authorization Assurance Layer** with an **Assurance Control Plane** architecture, **evidence-bound Governance-as-Code** implementation model, and **epistemic transition control** as its technical thesis.
 
-This is a positioning/classification statement, not evidence of efficacy or superiority. A stronger conventional policy-as-code comparator matched the bounded DGAF decision model on **13/13 fixed fixtures** and produced **zero allow/deny differences across 112,200 systematically enumerated bounded states**. DGAF is therefore **not** presented as a uniquely superior policy engine. The incremental value under evaluation is the surrounding assurance lifecycle: evidence admissibility, provenance continuity, bounded transfer, lifecycle integrity, reconstructability, explicit authority, and whether the available evidence actually justifies the next consequential transition. See [comparative controller #1061](https://github.com/ndrorchestration/DGAF-Framework/issues/1061) and [independent reproduction gate #1067](https://github.com/ndrorchestration/DGAF-Framework/issues/1067).
+This is a positioning/classification statement, not evidence of efficacy or superiority. A stronger conventional policy-as-code comparator matched the bounded DGAF decision model on **13/13 fixed fixtures** and produced **zero allow/deny differences across 112,200 systematically enumerated bounded states**. DGAF is therefore **not** presented as a uniquely superior policy engine. The incremental value under evaluation is the surrounding assurance lifecycle: evidence admissibility, provenance continuity, bounded transfer, lifecycle integrity, reconstructability, explicit authority, and whether the available evidence actually justifies the next consequential transition. See [comparative controller #1061](https://github.com/ndrorchestration/Agentic-Governance-Orchestrator/issues/1061) and [independent reproduction gate #1067](https://github.com/ndrorchestration/Agentic-Governance-Orchestrator/issues/1067).
 
 This positioning does not establish certification/compliance, production assurance, state-of-the-art status, independent validation, canonical DGAF efficacy, scientific-N promotion, or High-Assurance authorization.
 
@@ -24,14 +24,14 @@ You do not need to read the full repository history before evaluating the system
 | Goal | Path | What it establishes |
 | --- | --- | --- |
 | **See the core idea with no setup** | **[Open the 60-second bounded public demo](https://project-7ybao.vercel.app/demo)** | Same-system bounded engineering demonstration only |
-| **Run DGAF locally as a developer** | **[DGAF operator self-test](docs/qa/DGAF_OPERATOR_SELFTEST.md)** | Internal/personal engineering verification for the exact tested environment |
+| **Run AGO locally as a developer** | **[DGAF operator self-test](docs/qa/DGAF_OPERATOR_SELFTEST.md)** | Internal/personal engineering verification for the exact tested environment |
 | **Evaluate usability as an uninvolved technical operator** | **[Governed Repo outside-operator trial](docs/governance/GOVERNED_REPO_OUTSIDE_OPERATOR_TRIAL_V0.md)** | Eligible evidence for the bounded outside-operator usability gate only when performed by a qualifying uninvolved human |
 
-The outside-operator gate is **not yet satisfied**. Issue [#1210](https://github.com/ndrorchestration/DGAF-Framework/issues/1210) requires a technically capable operator who did not implement the system, does not rely on private NDR context, and is not coached through the procedure. ChatGPT, same-owner automation, and implementation-author execution are useful engineering checks but do **not** satisfy that gate.
+The outside-operator gate is **not yet satisfied**. Issue [#1210](https://github.com/ndrorchestration/Agentic-Governance-Orchestrator/issues/1210) requires a technically capable operator who did not implement the system, does not rely on private NDR context, and is not coached through the procedure. ChatGPT, same-owner automation, and implementation-author execution are useful engineering checks but do **not** satisfy that gate.
 
 ## Try the bounded live demo
 
-**[Open the DGAF proof-of-operation demo](https://project-7ybao.vercel.app/demo)**
+**[Open the AGO proof-of-operation demo](https://project-7ybao.vercel.app/demo)**
 
 The public demo shows one governed action moving through:
 
@@ -66,7 +66,7 @@ If you are evaluating the Agentic Governance Orchestrator as an AI-systems, gove
 
 **8. Evaluate the separation discipline.** The central engineering/research claim is not that DGAF is already proven. It is that the repository makes state transitions, evidence classes, provenance, authorization, assurance coverage, and non-claims explicit and machine-checkable enough to prevent one category from silently substituting for another.
 
-**9. Review the accepted provider-neutral capability-governance reference lane.** The earlier draft PR #1041 is **closed / superseded / unmerged** and retained only as design-history provenance. Its reconciled signed replacement, [PR #1071](https://github.com/ndrorchestration/DGAF-Framework/pull/1071), merged to protected `main` as `7dc5ab85b46e3910592bb29cba9b42bbe99a1cf2`. That accepted bounded reference lane separates PDP, PEP, credentials, adapters/transports, data-flow controls, receipts, postconditions, audit evidence, idempotency/replay, recovery, and transport-neutral capability identity. It remains a bounded reference/design implementation—not universal correctness, production security, empirical efficacy, independent validation, certification, scientific-N promotion, or High-Assurance authorization. Read [docs/CURRENT_STATE.md](docs/CURRENT_STATE.md) for current architecture authority rather than treating historical PR text as live state.
+**9. Review the accepted provider-neutral capability-governance reference lane.** The earlier draft PR #1041 is **closed / superseded / unmerged** and retained only as design-history provenance. Its reconciled signed replacement, [PR #1071](https://github.com/ndrorchestration/Agentic-Governance-Orchestrator/pull/1071), merged to protected `main` as `7dc5ab85b46e3910592bb29cba9b42bbe99a1cf2`. That accepted bounded reference lane separates PDP, PEP, credentials, adapters/transports, data-flow controls, receipts, postconditions, audit evidence, idempotency/replay, recovery, and transport-neutral capability identity. It remains a bounded reference/design implementation—not universal correctness, production security, empirical efficacy, independent validation, certification, scientific-N promotion, or High-Assurance authorization. Read [docs/CURRENT_STATE.md](docs/CURRENT_STATE.md) for current architecture authority rather than treating historical PR text as live state.
 
 ### What this demonstrates
 
@@ -107,11 +107,11 @@ Those earlier engineering/presentation/assurance milestones did not establish ma
 > **DGAF-on-DGAF self-application:** ISSUE #1022 OPEN · scaffold / same-system execution / same-system adjudication ACCEPTED THROUGH PR #1049 · independent replay under #929 OPEN · INTERNAL ENGINEERING VALIDATION ONLY · SCIENTIFIC_N_INCREMENT=0 · HIGH_ASSURANCE=NOT_AUTHORIZED  
 > **Canonical DGAF efficacy:** NOT ESTABLISHED
 
-## What problem DGAF is trying to solve
+## What problem AGO is trying to solve
 
 Most agent frameworks focus on what an agent can do: reason, call tools, hand work to another agent, retain state, or complete a workflow.
 
-DGAF focuses on an additional question:
+AGO focuses on an additional question:
 
 > **Given the evidence and authority that exist right now, what is this system actually entitled to claim, authorize, and execute?**
 
@@ -243,7 +243,7 @@ Track A Epoch 002 has advanced further: collection is complete; dataset lock and
 
 A separate Solo research track produced bounded historical empirical evidence. Epoch 004 completed 50 seeds / 9,000 observations and produced negative evidence for its exact executed treatment. A later source audit found that canonical treatment fidelity was not established, so that result remains exact-treatment historical evidence rather than a claim about canonical DGAF efficacy.
 
-DGAF is **not** currently presented as:
+AGO is **not** currently presented as:
 
 - empirically validated as a complete framework;
 - independently validated;
