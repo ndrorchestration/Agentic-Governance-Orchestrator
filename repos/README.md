@@ -19,4 +19,4 @@ Current functional-role and authority semantics must be established from current
 
 When a historical mirror conflicts with current project-local evidence, classify the mirror as `HISTORICAL` and preserve it; do not silently use it to overwrite the current source.
 
-This boundary has no scientific-state effect and does not authorize any DGAF transition.
+This boundary has no scientific-state effect and does not authorize any AGO transition.
