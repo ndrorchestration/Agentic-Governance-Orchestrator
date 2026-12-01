@@ -59,8 +59,8 @@ The package is not published. For the bounded validation path, clone the
 repository and check out the exact validated commit:
 
 ```bash
-git clone https://github.com/ndrorchestration/DGAF-Framework.git
-cd DGAF-Framework
+git clone https://github.com/ndrorchestration/Agentic-Governance-Orchestrator.git
+cd Agentic-Governance-Orchestrator
 git checkout c90c74c04583c5a3f23f6a261cf38cd6922c781c
 python -m pip install ./packages/governed-repo
 ```

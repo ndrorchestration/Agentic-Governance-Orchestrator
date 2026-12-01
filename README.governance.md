@@ -1,4 +1,4 @@
-# DGAF-Framework — Governance & Standards Crosswalk Reference
+# Agentic Governance Orchestrator (AGO) — Governance & Standards Crosswalk Reference
 
 > **Audience:** Auditors, AI risk reviewers, governance practitioners, and technical reviewers  
 > **Entry point for:** NIST AI RMF project mapping · EU AI Act conceptual crosswalk · OWASP agentic-risk crosswalk · governance posture review  
@@ -10,13 +10,13 @@
 
 ## Scope and Evidence Boundary
 
-The **Dynamic Governance Agentic Formation (DGAF)** is a structured multi-agent governance research and implementation framework. The repository contains governance specifications, selected executable controls, CI gates, role/authority contracts, audit records, evidence/provenance mechanisms, presentation-layer governance projections, and a bounded machine-readable recurring-assurance catalog.
+**Agentic Governance Orchestrator (AGO)**, formerly Dynamic Governance Agentic Formation (DGAF), is a structured multi-agent governance research and implementation system. The rename does not alter governing contracts or evidence boundaries. The repository contains governance specifications, selected executable controls, CI gates, role/authority contracts, audit records, evidence/provenance mechanisms, presentation-layer governance projections, and a bounded machine-readable recurring-assurance catalog.
 
 Some DGAF artifacts are **mapped** to concepts in the NIST AI Risk Management Framework (AI RMF), Regulation (EU) 2024/1689 (the EU AI Act), ISO/IEC 42001, and the OWASP Top 10 for Agentic Applications. These mappings are project-local traceability aids. They are **not** a legal-compliance determination, certification, conformity assessment, security certification, or claim that every external requirement has been implemented or independently validated.
 
 > **Terminology authority:** `docs/taxonomy/NDR_ACRONYM_REGISTRY.md`. Earlier DGAF/PDMAL expansions are historical provenance and must not be presented as current vocabulary authority.
 
-DGAF includes an **executable governance spine for selected controls**. A policy is not assumed to be technically enforced unless a corresponding implementation and scoped verification evidence are identified. Likewise, a decision is not assumed to have a complete audit chain unless the relevant repository artifacts establish that chain.
+AGO includes an **executable governance spine for selected controls**. A policy is not assumed to be technically enforced unless a corresponding implementation and scoped verification evidence are identified. Likewise, a decision is not assumed to have a complete audit chain unless the relevant repository artifacts establish that chain.
 
 **Current scientific boundary:** the canonical High-Assurance program remains **PRE-FREEZE · FAIL-CLOSED · NOT AUTHORIZED · empirical N=0**. This is separate from **Track A Epoch 002**, whose governed prospective blinded collection is **COMPLETE** at **50 paired inferential seed units / 2,250 blinded observations**. Dataset lock is **ESTABLISHED**; bounded unblinding is **AUTHORIZED only for controlled mapping release/decryption**; real materialization evidence (#824) and the immutable repository `MATERIALIZATION_RECEIPT` (#826) are **ESTABLISHED**; and the separate primary-analysis authorization event (#828) is **ACCEPTED** with exact scope `LOCKED_PRIMARY_ANALYSIS_ONLY`. The frozen primary analysis has **EXECUTED LOCALLY**, and PR #851 established the creation-only content-addressed `LOCKED_ANALYSIS_RESULT_RECORD`. PR #872 admitted the creation-only `INTERPRETATION_NOTE`, and PR #873 reconciled the current repository state; the bounded interpretation is **ESTABLISHED** while its numerical artifact remains operator-local. `SCIENTIFIC_N_INCREMENT=0`, canonical DGAF efficacy and independent validation remain **NOT_ESTABLISHED**, and High-Assurance remains unauthorized. Track A Epoch 001 remains historical blinded-collection/custody-failure provenance and is not pooled into Epoch 002. See [`docs/CURRENT_STATE.md`](./docs/CURRENT_STATE.md) for the live cross-track state.
 
@@ -26,7 +26,7 @@ DGAF includes an **executable governance spine for selected controls**. A policy
 
 ## Repository Assurance Inventory
 
-DGAF contains a versioned repository-local recurring-assurance inventory:
+AGO contains a versioned repository-local recurring-assurance inventory:
 
 - `registry/audit_catalog.v1.json` — bounded machine-readable catalog;
 - `registry/audit_catalog.py` — deterministic loading, validation, and coverage-gap helpers;
@@ -85,7 +85,7 @@ State-Space Explorer V0 is explicitly discrete and categorical. It does not esta
 
 NIST AI RMF 1.0 defines four Core functions: **GOVERN, MAP, MEASURE, and MANAGE**. The table below records DGAF artifacts that are conceptually or operationally relevant to those functions; it is not a NIST certification or completeness claim.
 
-| NIST AI RMF Function | DGAF project relation | Example artifacts | Evidence boundary |
+| NIST AI RMF Function | AGO project relation | Example artifacts | Evidence boundary |
 |---|---|---|---|
 | **GOVERN** | Role/authority definitions, pattern governance, claim/evidence controls, promotion gates, and explicit control-state projections | `governance/role_capability_registry.v1.json` · `registry/audit_catalog.v1.json` · Decision Frontier / Governance Map / State-Space Explorer V0 | Mapping and repository implementation are artifact-specific; no framework-wide NIST conformance claim. |
 | **MAP** | Ecosystem/context mapping and project-local risk/architecture decomposition | `CROSS_REF.md` · `docs/gates/TELESCOPIC_LENS.md` | Supports project context mapping; completeness against AI RMF MAP outcomes has not been independently established. |
@@ -100,7 +100,7 @@ NIST AI RMF 1.0 defines four Core functions: **GOVERN, MAP, MEASURE, and MANAGE*
 
 The EU AI Act imposes obligations according to regulated role, system classification, use context, and other legal conditions. DGAF has **not** been assessed here for applicability, provider/deployer status, high-risk classification, conformity, or legal compliance. The table is therefore a conceptual engineering crosswalk only.
 
-| EU AI Act provision | External requirement theme | DGAF project relation | Status / limitation |
+| EU AI Act provision | External requirement theme | AGO project relation | Status / limitation |
 |---|---|---|---|
 | **Article 9** | Risk management system for high-risk AI systems | Project-local risk/gate specifications, escalation controls, evidence records, and iterative review mechanisms | Relevant design concepts only; no Article 9 compliance determination. |
 | **Article 12** | Record-keeping / automatic logging for high-risk AI systems | SWEEP_LOG, Git history, structured evaluation/audit records, recurring-assurance catalog, and per-record logs in selected components | Repository logging may support traceability; it does not establish all Article 12 technical logging requirements. |
@@ -128,7 +128,7 @@ Promotion and attestation mechanisms elsewhere in the repository should be inter
 
 OWASP's 2026 Agentic Top 10 uses the ASI01–ASI10 taxonomy below. DGAF artifacts are listed as **potential mitigation relationships**, not as proof that the corresponding risk is eliminated or that DGAF has passed an OWASP security certification.
 
-| OWASP 2026 risk | DGAF project relation | Current evidence boundary |
+| OWASP 2026 risk | AGO project relation | Current evidence boundary |
 |---|---|---|
 | **ASI01 — Agent Goal Hijack** | Input/governance constraints, authority checks, epistemic gates | Candidate mitigation relationship; adversarial effectiveness not established by this mapping. |
 | **ASI02 — Tool Misuse & Exploitation** | Tool/role boundaries, HITL gates, effect/reversibility controls | Selected mechanisms exist; comprehensive tool-misuse prevention is not claimed. |
@@ -147,7 +147,7 @@ The repository may also contain older OWASP/agentic threat terminology. Historic
 
 ## Audit and Provenance Surfaces
 
-DGAF provides complementary trace surfaces. Their presence improves inspectability, but **coverage is not assumed universal**.
+AGO provides complementary trace surfaces. Their presence improves inspectability, but **coverage is not assumed universal**.
 
 1. **Machine-readable assurance catalog** — maps selected recurring assurance families, implementation paths, bounded verdicts, decision effects, non-effects, failure behavior, and known gaps.
 2. **Workflow coverage-gap scanner** — identifies current workflow definitions not exactly represented in the accepted catalog without inferring their assurance role.
@@ -192,5 +192,5 @@ Current machine/agent authority is role-based. Persona labels are compatibility/
 ---
 
 *License: Apache 2.0 · See [NOTICE](./NOTICE) for full attribution*  
-*Governance spine: [DGAF-Framework](https://github.com/ndrorchestration/DGAF-Framework)*  
+*Governance spine: [Agentic Governance Orchestrator (AGO)](https://github.com/ndrorchestration/Agentic-Governance-Orchestrator)*  
 *README.governance v1.12 · post-#872/#873 interpretation-admission / projection reconciliation · 2026-09-19*
