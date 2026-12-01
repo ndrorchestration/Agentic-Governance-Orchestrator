@@ -53,7 +53,7 @@ Any file that remains in `drafts/` for **≥ 2 consecutive sweep sessions** with
 
 Use the ecosystem evidence ladder:
 
-**DEFINED → IMPLEMENTED → COMPUTED → VERIFIED → ATTESTED → HISTORICAL → HYPOTHESIS → METAPHOR → UNSUPPORTED → DEPRECATED**
+`DEFINED → IMPLEMENTED → COMPUTED → VERIFIED → ATTESTED → HISTORICAL → HYPOTHESIS → METAPHOR → UNSUPPORTED → DEPRECATED`
 
 A project-local gate can establish that a workflow criterion was met; it cannot, by itself, upgrade an artifact to external certification or independent verification.
 
