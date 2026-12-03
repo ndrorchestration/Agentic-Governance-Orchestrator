@@ -1,5 +1,7 @@
 # NDR Pattern Registry
 
+> **Historical snapshot — superseded.** This document preserves the version 2.3 registry and its original terminology for provenance. For current NDR-family authority, consult the [unified registry](../NDR_PATTERN_REGISTRY_UNIFIED.md) and its machine-readable counterpart, subject to their recorded release-validation status. The historical claims below are not a new promotion or authorization.
+
 ## DGAF-Framework · Canonical Pattern Set
 
 **Version:** 2.3
