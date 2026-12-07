@@ -509,6 +509,7 @@ def test_execution_receipt_does_not_transfer_authority():
     assert result.execution_receipt["follow_on_authority"] == "FRESH_ADJUDICATION_REQUIRED"
     validate_result(result)
 
+
 def test_request_binding_refuses_before_ledger_or_dispatch():
     metadata = protected_metadata()
     ledger = InMemoryIdempotencyLedger()
