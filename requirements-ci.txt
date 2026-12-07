@@ -17,6 +17,8 @@ bandit==1.9.4
 # Keep the blocking security auditor in the supported 3.11+ toolchain;
 # Python 3.10 workload is separately hash-lock audited, never waived.
 pip-audit==2.10.1 ; python_version >= "3.11"
+# Explicit CI-only remediation pin; Python 3.10 workload excludes the scanner dependency.
+filelock==4.3.0 ; python_version >= "3.11"
 requests==2.34.2
 msgpack==1.2.3
 pip==26.2.1
