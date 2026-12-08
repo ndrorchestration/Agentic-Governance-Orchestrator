@@ -1,0 +1,127 @@
+name: Gate 0 Exact Artifact Python 3.10 Audit Proof
+
+# Non-admitting proof only. Consume archived exact-source artifacts, never regenerate locks.
+on:
+  pull_request:
+    branches:
+      - proof/gate0-filelock-430-20261206
+    paths:
+      - '.github/workflows/gate0-marker-py310-exact-audit.yml'
+
+permissions:
+  contents: read
+  actions: read
+
+jobs:
+  audit-exact-py310-lock:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - name: Checkout exact proof head
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+          persist-credentials: false
+
+      - name: Select supported scanner interpreter
+        uses: actions/setup-python@a309ff8b426b58ec0e2a45f0f869d46889d02405
+        with:
+          python-version: '3.11'
+
+      - name: Download exact archived Python 3.10 workload
+        uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
+        with:
+          name: ci-hash-lock-proof-py3.10-c6c45eb00c7f29f114a2902204879b9a205bd918
+          run-id: 47752323634
+          github-token: ${{ github.token }}
+          path: .proof310
+
+      - name: Download exact archived Python 3.11 scanner
+        uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
+        with:
+          name: ci-hash-lock-proof-py3.11-c6c45eb00c7f29f114a2902204879b9a205bd918
+          run-id: 47752323634
+          github-token: ${{ github.token }}
+          path: .proof311
+
+      - name: Verify source, lock and package identities
+        shell: bash
+        run: |
+          set -euo pipefail
+          python - <<'PY'
+          import hashlib, json, re
+          from pathlib import Path
+          def sha(p):
+              return hashlib.sha256(p.read_bytes()).hexdigest()
+          source = 'be9b183cc637cd1c3f269b1ab77596a658c8827eb1766b5cf0727eb20b095f3e'
+          assert sha(Path('requirements-ci.txt')) == source
+          for minor, root, expected, count in [
+              ('3.10', Path('.proof310'), '1093d52a74895354b0fb8ce52816fa863089c7dd986f58742fa45824734c8b95', 51),
+              ('3.11', Path('.proof311'), 'df92d7f9af810854502f114c40ba7d597055499c9f9f6d0ed0aec9772b13df69', 63),
+          ]:
+              lock = root / ('requirements-ci-py' + minor.replace('.', '') + '-ubuntu2404-x64.lock')
+              manifest = json.loads((root / 'ci-lock-manifest.json').read_text())
+              assert sha(lock) == manifest['lock_sha256'] == expected
+              assert manifest['source_sha256'] == source
+              assert manifest['python_minor'] == minor
+              assert manifest['resolved_package_count'] == count
+              assert manifest['scientific_state_effect'] == manifest['authorization_effect'] == 'NONE'
+              rows = re.findall(r'^([a-z0-9_.-]+)==([^\s]+) \\$\n    --hash=sha256:([a-f0-9]{64})$', lock.read_text(), re.M)
+              assert len(rows) == count == len({n for n, v, h in rows})
+              resolved = '\n'.join(f'{n}=={v} sha256:{h}' for n,v,h in sorted(rows))
+              assert hashlib.sha256(resolved.encode()).hexdigest() == manifest['resolved_set_sha256']
+              pins = {n:v for n,v,h in rows}
+              if minor == '3.10':
+                  assert not {'pip-audit','filelock'} & pins.keys()
+                  Path('expected-py310.json').write_text(json.dumps(pins,sort_keys=True))
+              else:
+                  assert pins['filelock'] == '4.3.0' and pins['pip-audit'] == '2.10.1'
+          print('EXACT_ARTIFACT_IDENTITY_PASS')
+          PY
+
+      - name: Install hash-bound scanner and scan both environments
+        shell: bash
+        run: |
+          set -euo pipefail
+          python -m venv .auditor
+          source .auditor/bin/activate
+          bash scripts/bootstrap_ci_pip.sh
+          python -m pip install --disable-pip-version-check --require-hashes --only-binary=:all: -r .proof311/requirements-ci-py311-ubuntu2404-x64.lock
+          python -m pip check
+          python -m pip_audit --local
+          python -m pip_audit --require-hashes --disable-pip -r .proof310/requirements-ci-py310-ubuntu2404-x64.lock --format=json --output py310-audit.json --progress-spinner=off
+
+      - name: Verify complete exact package coverage
+        shell: bash
+        run: |
+          set -euo pipefail
+          python - <<'PY'
+          import hashlib, json, re
+          from pathlib import Path
+          expected = json.loads(Path('expected-py310.json').read_text())
+          raw = Path('py310-audit.json').read_bytes()
+          result = json.loads(raw)
+          entries = result.get('dependencies') if isinstance(result,dict) else result
+          assert isinstance(entries,list)
+          actual = {}
+          for row in entries:
+              key = re.sub(r'[-_.]+','-',row['name']).lower()
+              assert key not in actual and row.get('vulns') == []
+              actual[key] = row['version']
+          assert actual == expected, (set(expected)-set(actual),set(actual)-set(expected))
+          receipt = {'proof_source':'c6c45eb00c7f29f114a2902204879b9a205bd918','workload_artifact':16030830941,'scanner_artifact':16029474748,'audited_packages':len(actual),'audit_sha256':hashlib.sha256(raw).hexdigest(),'scientific_state_effect':'NONE','authorization_effect':'NONE'}
+          Path('exact-py310-audit-receipt.json').write_text(json.dumps(receipt,sort_keys=True,indent=2))
+          print('EXACT_PY310_AUDIT_COVERAGE_PASS',len(actual))
+          PY
+
+      - name: Retain proof artifacts
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: exact-py310-artifact-audit-${{ github.event.pull_request.head.sha }}
+          path: |
+            expected-py310.json
+            py310-audit.json
+            exact-py310-audit-receipt.json
+          if-no-files-found: warn
+          retention-days: 14
