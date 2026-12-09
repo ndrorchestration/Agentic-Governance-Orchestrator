@@ -2,6 +2,8 @@ from __future__ import annotations
 
 import hashlib
 import re
+import subprocess
+import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -30,26 +32,26 @@ TRACK_A_EPOCH_002_MATERIALIZATION_WORKFLOW = ROOT / ".github" / "workflows" / "t
 CONTROL_PLANE_LOCK = ROOT / "requirements-ci-control-plane-py312-ubuntu2404-x64.lock"
 BOOTSTRAP = ROOT / "scripts" / "bootstrap_ci_pip.sh"
 
-EXPECTED_SOURCE_SHA256 = "1abada5e8dabbcb6706e33c5b5dfa30c45b784e8b9a9b18166a52562b5c3dfa9"
+EXPECTED_SOURCE_SHA256 = "be9b183cc637cd1c3f269b1ab77596a658c8827eb1766b5cf0727eb20b095f3e"
 EXPECTED_LOCKS = {
     "3.10": (
         ROOT / "requirements-ci-py310-ubuntu2404-x64.lock",
-        "18206a193da4de952c25d5384187edd82fa134eb4a9a3c5322f6999258a6d05c",
-        "7b7f6edb9c686b921d1450aabc3c8345ec6cb41ca84a6feadd16210dafb3c4e3",
+        "1301ecbca302257a9740553e43d0440c55ac196cdf7ae82c8c24b4876364eaa3",
+        "7db82a8c149af09ee5a0469a47f15a246571e0ce670b06c69abb741640602cde",
     ),
     "3.11": (
         ROOT / "requirements-ci-py311-ubuntu2404-x64.lock",
-        "ff5111b07dc1949c06a6a364722bdece93f1f10e70a0c6e719704c091096344d",
-        "dabebe2879148dfed404f1163f17c248ba01ce7b98778782f9c6c12f9acac14d",
+        "dd75887371c3e38e368d503d06b9ff6bfece364ad29fa0021e99d0a980bbf3e7",
+        "4fa4ce68e3b1fde1564a61e05ffb8c15c8b4bf2e531a69fee9110156132d7873",
     ),
     "3.12": (
         ROOT / "requirements-ci-py312-ubuntu2404-x64.lock",
-        "d131e53fc8c8506ee282f4082eae451af77b45c08c37b69fce091b4bca865197",
-        "7931d5f2ad8b22cbd71dea2cc60ce4c1f8a3b4ccde34a46be0fa5e284526fba9",
+        "946739c88f32d9d7ca13e6332a8beb0015f80dcd877a76677ec7a25c2a381368",
+        "79336ea75872e139104089991d104ac5dca04fe5340b154834fe19894306b056",
     ),
 }
-CONTROL_PLANE_LOCK_SHA256 = "208c68c614cbb4a3e17dfc7eaeffdd39b57ee3688f3b662c7c22e7e64d802b70"
-CONTROL_PLANE_RESOLVED_SET_SHA256 = "e18eb434f83c2f0e2801f218c77b1fbb8db76526dc57c57a734b3f12a3ed7b41"
+CONTROL_PLANE_LOCK_SHA256 = "40ee65dbe55b9e00165eb16991227fdf073c071a301b232deb7bd3a7d5678e86"
+CONTROL_PLANE_RESOLVED_SET_SHA256 = "8610b8a2f19d5330682b9e4e6f14ca17a951f42ed379eaf56943becfa64d499c"
 CONTROL_PLANE_OVERLAY_SHA256 = "0f7011f8e062802ab40c0bcfa852c079b99f0097f1a3ea085d2eacfef42263f9"
 PIP_WHEEL_SHA256 = "71138adf1f4ca900cdb7d289c21b7494329f2332b6d85f0e1c42108c0384ed3e"
 PIN_RE = re.compile(r"^([A-Za-z0-9_.-]+)==([^\s\\]+)(?:\s+\\)?$")
@@ -69,9 +71,21 @@ def direct_pins() -> dict[str, str]:
         line = raw.strip()
         if not line or line.startswith("#"):
             continue
+        # This exact PEP 508 marker means the scanner remains mandatory for
+        # Python 3.11/3.12 but is absent from the Python 3.10 workload lock.
+        if line.startswith(("pip-audit==", "filelock==")):
+            expected = {
+                "pip-audit": 'pip-audit==2.10.1 ; python_version >= "3.11"',
+                "filelock": 'filelock==4.3.0 ; python_version >= "3.11"',
+            }
+            name = line.split("==", 1)[0]
+            assert line == expected[name], line
+            line = line.split(" ; ", 1)[0]
         match = PIN_RE.fullmatch(line)
         assert match, line
-        pins[canonical(match.group(1))] = match.group(2)
+        name = canonical(match.group(1))
+        assert name not in pins, "duplicate direct CI requirement"
+        pins[name] = match.group(2)
     return pins
 
 
@@ -112,12 +126,39 @@ def test_source_and_canonical_lock_identities_are_bound() -> None:
 
 def test_every_direct_ci_pin_is_exactly_represented_in_every_lock() -> None:
     direct = direct_pins()
-    assert len(direct) == 15
-    for path, _, _ in EXPECTED_LOCKS.values():
+    assert len(direct) == 19
+    assert direct["pip-audit"] == "2.10.1"
+    assert direct["msgpack"] == "1.2.3"
+    assert direct["requests"] == "2.34.2"
+    for minor, (path, _, _) in EXPECTED_LOCKS.items():
         locked = lock_pins(path)
         for name, version in direct.items():
-            assert name in locked
-            assert locked[name][0] == version
+            if minor == "3.10" and name in ("pip-audit", "filelock"):
+                assert "pip-audit" not in locked
+                assert "filelock" not in locked
+                continue
+            assert name in locked, (minor, name)
+            assert locked[name][0] == version, (minor, name, version)
+        if minor in ("3.11", "3.12"):
+            assert locked["filelock"][0] == "4.3.0"
+    assert direct["pip-audit"] == "2.10.1"
+
+
+def test_scanner_python_marker_is_exact_and_required_security_job_is_unchanged() -> None:
+    source = SOURCE.read_text(encoding="utf-8")
+    marker = 'pip-audit==2.10.1 ; python_version >= "3.11"'
+    assert source.splitlines().count(marker) == 1
+    assert "pip-audit==2.10.1\n" not in source
+    assert source.splitlines().count('filelock==4.3.0 ; python_version >= "3.11"') == 1
+    assert "filelock==4.3.0\n" not in source
+    assert "requests==2.34.2\n" in source
+    assert "msgpack==1.2.3\n" in source
+
+    security = WORKFLOW.read_text(encoding="utf-8").split("  security-scan:", 1)[1]
+    assert "python-version: '3.11'" in security
+    assert "requirements-ci-py311-ubuntu2404-x64.lock" in security
+    assert "python -m pip_audit --local --format=json --output pip-audit-report.json" in security
+    assert "continue-on-error: true" not in security
 
 
 def test_every_lock_requirement_is_hash_bound() -> None:
@@ -153,6 +194,7 @@ def test_control_plane_augmented_lock_is_bound_and_hash_complete() -> None:
     locked = lock_pins(CONTROL_PLANE_LOCK)
     assert len(locked) == 66
     assert locked["pandas"][0] == "3.0.5"
+    assert locked["filelock"][0] == "4.3.0"
     assert all(re.fullmatch(r"[0-9a-f]{64}", digest) for _, digest in locked.values())
 
 
@@ -361,13 +403,14 @@ def test_epoch002_materialization_uses_bound_lock_and_post_receipt_route() -> No
     assert "MATERIALIZATION_TOOLING_EXECUTES_PRIMARY_ANALYSIS=FALSE" in workflow
     assert "SCIENTIFIC_N_INCREMENT=0" in workflow
     assert "CANONICAL_DGAF_EFFICACY=NOT_ESTABLISHED" in workflow
-    for path in (
-        "requirements-ci.txt",
-        "requirements-ci-py312-ubuntu2404-x64.lock",
-        "scripts/bootstrap_ci_pip.sh",
-        "tests/test_ci_lock_contract.py",
-    ):
-        assert workflow.count(f"            '{path}'") == 1
+    expected_maintenance_occurrences = {
+        "requirements-ci.txt": 2,
+        "requirements-ci-py312-ubuntu2404-x64.lock": 2,
+        "scripts/bootstrap_ci_pip.sh": 1,
+        "tests/test_ci_lock_contract.py": 2,
+    }
+    for path, expected_count in expected_maintenance_occurrences.items():
+        assert workflow.count(f"            '{path}'") == expected_count
 
 
 def test_bootstrap_verifies_exact_pip_wheel_before_install() -> None:
@@ -377,3 +420,101 @@ def test_bootstrap_verifies_exact_pip_wheel_before_install() -> None:
     assert "--no-index" in bootstrap
     assert "--find-links" in bootstrap
     assert "sha256sum" in bootstrap
+
+
+def test_track_a_coordinated_dependency_maintenance_is_exact_bundle_only() -> None:
+    workflows = (
+        ROOT / ".github" / "workflows" / "track-a-epoch-002-primary-analysis-authorization.yml",
+        ROOT / ".github" / "workflows" / "track-a-epoch-002-dataset-lock.yml",
+        ROOT / ".github" / "workflows" / "track-a-epoch-002-materialization.yml",
+    )
+    expected = (
+        ".github/workflows/track-a-epoch-002-primary-analysis-authorization.yml",
+        ".github/workflows/track-a-epoch-002-dataset-lock.yml",
+        ".github/workflows/track-a-epoch-002-materialization.yml",
+        "requirements-ci.txt",
+        "requirements-ci-py310-ubuntu2404-x64.lock",
+        "requirements-ci-py311-ubuntu2404-x64.lock",
+        "requirements-ci-py312-ubuntu2404-x64.lock",
+        "requirements-ci-control-plane-py312-ubuntu2404-x64.lock",
+        "tests/test_ci_lock_contract.py",
+        "tests/test_track_a_epoch_002_primary_analysis_authorization.py",
+        ".github/workflows/pdmal-harness-validation.yml",
+        ".github/workflows/pdmal-pre-freeze-runner.yml",
+        ".github/workflows/pdmal-preauth-security.yml",
+        "tests/test_pdmal_runner_image_binding.py",
+    )
+
+    for workflow in workflows:
+        source = workflow.read_text(encoding="utf-8")
+        assert source.count("TRACK_A_COORDINATED_DEPENDENCY_MAINTENANCE=EXACT_BUNDLE") == 1
+        assert source.count(
+            "coordinated dependency and runner maintenance must match the frozen 14-path bundle exactly"
+        ) == 1
+        before, marker, remainder = source.partition("coordinated_bundle=(\n")
+        assert marker, workflow
+        assert "coordinated_bundle=(" not in before
+        body, end_marker, after = remainder.partition("          )\n          coordinated=true")
+        assert end_marker, workflow
+        assert "coordinated_bundle=(" not in after
+        observed = tuple(line.strip().strip("'\\\"") for line in body.splitlines() if line.strip())
+        assert observed == expected, workflow
+        assert len(observed) == 14
+        assert len(set(observed)) == 14
+
+        # Exercise the actual coordinated guard on Linux, not a parallel implementation.
+        if sys.platform.startswith("linux"):
+            guard, end, _ = tail_for_guard(source)
+            assert end
+            script = 'set -euo pipefail\nchanged=("$@")\n' + guard + end
+            cases = (
+                (expected, True),
+                (tuple(reversed(expected)), True),
+                (expected[:10], False),
+                (expected[:-1], False),
+                (expected + ("unrelated.py",), False),
+                (expected[:-1] + ("unrelated.py",), False),
+            )
+            for paths, allowed in cases:
+                result = subprocess.run(
+                    ["bash", "-c", script, "guard", *paths],
+                    capture_output=True,
+                    text=True,
+                    check=False,
+                )
+                assert (result.returncode == 0) == allowed, (workflow, paths, result.stderr)
+
+
+def tail_for_guard(source: str) -> tuple[str, str, str]:
+    guard = source.split("          coordinated_bundle=(\n", 1)[1]
+    return ("          coordinated_bundle=(\n" + guard).partition("            exit 0\n          fi\n")
+
+
+def test_track_a_epoch002_lock_only_event_triggers_cover_all_admitted_locks() -> None:
+    """Check exact path filters; this is not a hosted lock-only webhook test."""
+    locks = (
+        "requirements-ci-py310-ubuntu2404-x64.lock",
+        "requirements-ci-py311-ubuntu2404-x64.lock",
+        "requirements-ci-py312-ubuntu2404-x64.lock",
+        "requirements-ci-control-plane-py312-ubuntu2404-x64.lock",
+    )
+    workflows = (
+        ("track-a-epoch-002-primary-analysis-authorization.yml", ("pull_request", "push")),
+        ("track-a-epoch-002-dataset-lock.yml", ("pull_request",)),
+        ("track-a-epoch-002-materialization.yml", ("pull_request", "push")),
+    )
+    for filename, events in workflows:
+        source = (ROOT / ".github" / "workflows" / filename).read_text(encoding="utf-8")
+        trigger_source = source.split("\njobs:\n", 1)[0]
+        for event in events:
+            delimiter = f"\n  {event}:\n"
+            assert delimiter in trigger_source, (filename, event)
+            event_body = re.split(r"\n  (?!  )", trigger_source.split(delimiter, 1)[1], maxsplit=1)[0]
+            assert "    paths:\n" in event_body, (filename, event)
+            paths_body = event_body.split("    paths:\n", 1)[1]
+            paths = [line.strip()[2:].strip("'\"") for line in paths_body.splitlines() if line.strip().startswith("- ")]
+            for lock in locks:
+                assert paths.count(lock) == 1, (filename, event, lock)
+            assert "requirements-ci-rogue.lock" not in paths
+        if events == ("pull_request",):
+            assert "\n  push:\n" not in trigger_source
