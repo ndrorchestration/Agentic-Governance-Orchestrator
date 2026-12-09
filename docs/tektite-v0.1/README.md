@@ -12,14 +12,14 @@ It is a static or semi-static public surface that explains:
 - what remains blocked;
 - what is authorized next.
 
-Tektite is not a second governance authority. DGAF remains the governance/admissibility authority. ACP remains the execution-boundary/control-plane authority. Tektite projects curated public status, evidence, limitations, and service translation.
+Tektite is not a second governance authority. AGO remains the governance/admissibility authority. ACP remains the execution-boundary/control-plane authority. Tektite projects curated public status, evidence, limitations, and service translation.
 
 ## Required pages
 
 1. **Home** — one-sentence definition, core question, status snapshot, what Tektite shows, what it does not claim.
 2. **Governance Console** — current status, claim ceilings, authorization state, blocked transitions, latest milestone.
 3. **Evidence Ledger** — curated public evidence rows with `claim_supported`, `claim_not_supported`, and `authorization_effect` fields.
-4. **Case Studies** — ACP PR #145, DGAF claim discipline, AI Evidence Audit, optional Aetherwake orchestration.
+4. **Case Studies** — ACP PR #145, AGO claim discipline, AI Evidence Audit, optional Aetherwake orchestration.
 5. **Services / About** — Andrew/NDR professional positioning, service cards, public/private boundary note.
 
 ## Required components
