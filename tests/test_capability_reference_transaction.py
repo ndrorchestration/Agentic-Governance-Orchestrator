@@ -328,7 +328,7 @@ def test_idempotency_key_cannot_bind_different_action_digest():
         }
     )
     second = run_reference_transaction(
-        request={"action": "materialize"},
+        request={"action": "materialize", "variant": "changed"},
         identity=identities(),
         metadata=changed,
         context_factory=context_factory(changed),
@@ -507,4 +507,103 @@ def test_execution_receipt_does_not_transfer_authority():
 
     assert result.execution_receipt["authority_effect"] == "NONE"
     assert result.execution_receipt["follow_on_authority"] == "FRESH_ADJUDICATION_REQUIRED"
+    validate_result(result)
+
+
+def test_request_binding_refuses_before_ledger_or_dispatch():
+    metadata = protected_metadata()
+    ledger = InMemoryIdempotencyLedger()
+
+    def unexpected(_value):
+        raise AssertionError("mismatched request must not reach callbacks")
+
+    result = run_reference_transaction(
+        request={"action": "different"},
+        identity=identities(),
+        metadata=metadata,
+        context_factory=unexpected,
+        dispatcher=unexpected,
+        postcondition=unexpected,
+        timestamp=NOW,
+        idempotency_ledger=ledger,
+    )
+    assert result.audit_event["decision"] == "DENY"
+    assert result.audit_event["execution_state"] == "NOT_STARTED"
+    assert result.execution_receipt is None
+    assert ledger.get(identities().idempotency_key) is None
+    validate_result(result)
+
+
+def test_request_binding_refuses_mismatch_on_cached_replay():
+    metadata = protected_metadata()
+    ledger = InMemoryIdempotencyLedger()
+    calls = []
+
+    def dispatch(request):
+        calls.append(request)
+        return {"status": "PASS"}
+
+    def run(request):
+        return run_reference_transaction(
+            request=request,
+            identity=identities(),
+            metadata=metadata,
+            context_factory=context_factory(metadata),
+            dispatcher=dispatch,
+            postcondition=lambda response: True,
+            timestamp=NOW,
+            idempotency_ledger=ledger,
+        )
+
+    assert run({"action": "materialize"}).audit_event["decision"] == "ALLOW"
+    denied = run({"action": "different"})
+    assert denied.audit_event["decision"] == "DENY"
+    assert denied.replayed is False
+    assert denied.response is None
+    assert run({"action": "materialize"}).replayed is True
+    assert calls == [{"action": "materialize"}]
+
+
+def test_request_binding_detaches_snapshot_before_context_callback():
+    metadata = protected_metadata()
+    request = {"action": "materialize"}
+    factory = context_factory(metadata)
+    calls = []
+
+    def mutate_caller_request(digest):
+        request["action"] = "different"
+        return factory(digest)
+
+    result = run_reference_transaction(
+        request=request,
+        identity=identities(),
+        metadata=metadata,
+        context_factory=mutate_caller_request,
+        dispatcher=lambda bound: calls.append(bound) or {"status": "PASS"},
+        postcondition=lambda response: True,
+        timestamp=NOW,
+    )
+    assert result.audit_event["decision"] == "ALLOW"
+    assert calls == [{"action": "materialize"}]
+    assert result.action_envelope["parameters"] == {"action": "materialize"}
+    validate_result(result)
+
+
+def test_request_binding_rejects_nonfinite_request():
+    metadata = protected_metadata()
+
+    def unexpected(_value):
+        raise AssertionError("invalid request must not reach callbacks")
+
+    result = run_reference_transaction(
+        request={"action": "materialize", "value": float("nan")},
+        identity=identities(),
+        metadata=metadata,
+        context_factory=unexpected,
+        dispatcher=unexpected,
+        postcondition=unexpected,
+        timestamp=NOW,
+    )
+    assert result.audit_event["decision"] == "DENY"
+    assert result.execution_receipt is None
     validate_result(result)
