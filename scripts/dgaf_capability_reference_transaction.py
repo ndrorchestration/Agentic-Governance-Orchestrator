@@ -1,11 +1,14 @@
 from __future__ import annotations
 
+import json
 from dataclasses import dataclass, replace
 from datetime import datetime, timezone
 from typing import Any, Callable, Protocol
 
 from scripts.dgaf_capability_canonicalize import (
+    CanonicalizationError,
     canonical_action_envelope,
+    canonical_json_bytes,
     sha256_digest,
 )
 from scripts.dgaf_capability_idempotency import (
@@ -217,7 +220,35 @@ def run_reference_transaction(
         state_guards=metadata.state_guards,
         nonce=metadata.nonce,
     )
+    # Detach the bound envelope from caller-owned mutable metadata.
+    envelope = json.loads(canonical_json_bytes(envelope))
     digest = sha256_digest(envelope)
+    bound_parameters = canonical_json_bytes(envelope["parameters"])
+
+    # Check the actual request before authorization, ledger access, or dispatch.
+    # Use a detached JSON snapshot so a subsequent callback cannot change the
+    # caller's request after its identity has been checked.
+    try:
+        request_matches = isinstance(request, dict) and canonical_json_bytes(request) == bound_parameters
+    except (CanonicalizationError, UnicodeError):
+        request_matches = False
+    if not request_matches:
+        audit = _audit(
+            identity=identity,
+            metadata=metadata,
+            action_digest=digest,
+            timestamp=timestamp,
+            decision="DENY",
+            decision_reasons=["request_parameters_do_not_match_action_envelope"],
+            execution_state="NOT_STARTED",
+            postcondition_state="NOT_CHECKED",
+            recovery_state="NONE",
+            evidence_ids=evidence_ids,
+            verifier_ids=verifier_ids,
+        )
+        return TransactionResult(envelope, digest, None, None, audit, False)
+
+    bound_request = json.loads(bound_parameters)
 
     if idempotency_ledger is not None:
         try:
@@ -275,7 +306,7 @@ def run_reference_transaction(
 
     try:
         response = governed_dispatch(
-            request,
+            bound_request,
             context,
             dispatcher=dispatcher,
         )
