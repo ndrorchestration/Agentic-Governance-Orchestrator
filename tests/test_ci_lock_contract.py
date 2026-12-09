@@ -448,9 +448,10 @@ def test_track_a_coordinated_dependency_maintenance_is_exact_bundle_only() -> No
     for workflow in workflows:
         source = workflow.read_text(encoding="utf-8")
         assert source.count("TRACK_A_COORDINATED_DEPENDENCY_MAINTENANCE=EXACT_BUNDLE") == 1
-        assert source.count(
-            "coordinated dependency and runner maintenance must match the frozen 14-path bundle exactly"
-        ) == 1
+        assert (
+            source.count("coordinated dependency and runner maintenance must match the frozen 14-path bundle exactly")
+            == 1
+        )
         before, marker, remainder = source.partition("coordinated_bundle=(\n")
         assert marker, workflow
         assert "coordinated_bundle=(" not in before
