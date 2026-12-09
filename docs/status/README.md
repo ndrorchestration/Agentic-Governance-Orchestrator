@@ -1,4 +1,4 @@
-# DGAF status addenda
+# AGO status addenda
 
 This directory contains narrow current-state reconciliation addenda.
 
