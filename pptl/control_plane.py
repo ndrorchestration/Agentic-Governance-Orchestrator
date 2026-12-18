@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import hashlib
 from dataclasses import dataclass, field
 from enum import Enum
 from types import MappingProxyType
@@ -165,6 +166,7 @@ class ControlPlane:
         self._events: list[dict[str, object]] = []
         self._lineage_active: dict[str, int] = {}
         self._lineage_limits: dict[str, int] = {}
+        self._last_turn_index: dict[str, int] = {}
 
     @property
     def tgl_runner(self) -> Callable[..., Any] | None:
@@ -295,6 +297,15 @@ class ControlPlane:
             self._set_runtime(task, reset_tgl=True)
             self._escalate(task, "TGL result lacks a valid cryptographic seal")
             raise ControlPlaneViolation("TGL result lacks valid sealed evidence")
+        # A valid seal proves the record was not edited after sealing; it does not
+        # prove the record belongs to THIS input or turn. Bind it explicitly so a
+        # self-sealed or replayed PASS cannot be substituted for a real evaluation.
+        expected_hash = hashlib.sha256(input_text.encode("utf-8")).hexdigest()
+        if result.input_hash != expected_hash or result.turn_index <= self._last_turn_index.get(task_id, 0):
+            self._set_runtime(task, reset_tgl=True)
+            self._escalate(task, "TGL record is not bound to this task input and turn")
+            raise ControlPlaneViolation("TGL record not bound to this input/turn")
+        self._last_turn_index[task_id] = result.turn_index
         seal = result.seal_hash
         self._set_runtime(task, tgl_status=status, tgl_seal=seal)
         self._events.append({"event": "TGL_EVALUATED", "task_id": task_id, "status": status, "seal_hash": seal})

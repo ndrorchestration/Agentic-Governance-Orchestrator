@@ -61,6 +61,7 @@ def _gate(raw: Any, index: int) -> GateRequirement:
         "accepted_conclusions",
         "require_head_binding",
         "require_base_binding",
+        "expected_source_identity",
     }
     unknown = set(raw) - allowed
     if unknown:
@@ -94,7 +95,12 @@ def _gate(raw: Any, index: int) -> GateRequirement:
         if type(value) is not bool:
             raise ActionInputError(f"policy.required_gates[{index}].{name} must be boolean")
 
+    expected_source = raw.get("expected_source_identity")
+    if expected_source is not None and (not isinstance(expected_source, str) or not expected_source.strip()):
+        raise ActionInputError(f"policy.required_gates[{index}].expected_source_identity must be a non-empty string")
+
     return GateRequirement(
+        expected_source_identity=expected_source,
         gate_id=gate_id,
         gate_class=gate_class,
         required=required,

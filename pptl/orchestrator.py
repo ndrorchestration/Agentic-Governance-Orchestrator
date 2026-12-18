@@ -9,7 +9,7 @@ interface. The experimental adapter contract remains direct TGL.run_turn().
 from __future__ import annotations
 
 import logging
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 from typing import Any, Callable, Dict, Optional
 
 from .herald_agent import HeraldAgent
@@ -33,8 +33,11 @@ class OrchestratorConfig:
     domain: str = "general"  # "credit", "justice", or "general"
     premise_check_fn: Optional[Callable[[str, Any], bool]] = None
     phi_threshold: float = 0.618
-    herald_sink_url: Optional[str] = None
+    herald_sink_url: Optional[str] = None  # reserved: not consumed by this wrapper yet
     dry_run: bool = False
+    # Gate hooks for the TGL. Unwired required gates still escalate (SKIP is never PASS).
+    # An explicit premise_check_fn above takes precedence over hooks.premise_check_fn.
+    hooks: Optional[TGLHooks] = None
     extra: Dict[str, Any] = field(default_factory=dict)
 
 
@@ -71,9 +74,7 @@ class IntegratedOrchestrator:
         self.tgl = TriadicGovernanceLoop(
             session_id=config.session_id,
             agent_id="integrated-orchestrator",
-            hooks=TGLHooks(
-                premise_check_fn=self.config.premise_check_fn,
-            ),
+            hooks=replace(config.hooks or TGLHooks(), premise_check_fn=self.config.premise_check_fn),
         )
         logger.info(
             "IntegratedOrchestrator ready · session=%s domain=%s dry_run=%s",
@@ -156,6 +157,9 @@ class IntegratedOrchestrator:
     def _resolve_premise_check_fn(self) -> None:
         """Auto-wire domain-specific premise_check_fn if not explicitly provided."""
         if self.config.premise_check_fn is not None:
+            return
+        if self.config.hooks is not None and self.config.hooks.premise_check_fn is not None:
+            self.config.premise_check_fn = self.config.hooks.premise_check_fn
             return
 
         domain = self.config.domain

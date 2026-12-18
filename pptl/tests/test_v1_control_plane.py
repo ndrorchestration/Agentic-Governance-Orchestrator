@@ -1,5 +1,7 @@
 from __future__ import annotations
 
+import hashlib
+
 from types import SimpleNamespace
 
 import pytest
@@ -22,12 +24,12 @@ from pptl.triadic_governance_loop import TurnAuditRecord, TurnStatus
 VALID_SEAL = "0" * 64
 
 
-def tgl_result(status: str) -> TurnAuditRecord:
+def tgl_result(status: str, input_text: str = "input", turn_index: int = 1) -> TurnAuditRecord:
     audit = TurnAuditRecord(
         session_id="control-plane-test",
-        turn_index=1,
+        turn_index=turn_index,
         agent_id="test-agent",
-        input_hash="a" * 64,
+        input_hash=hashlib.sha256(input_text.encode("utf-8")).hexdigest(),
         gate_records=[],
         final_status=TurnStatus(status),
         timestamp="2026-09-17T00:00:00+00:00",
@@ -334,7 +336,7 @@ def test_child_requires_active_parent_and_inherits_lineage():
 
 
 def test_commit_ready_requires_explicit_envelope_permission_after_tgl_pass():
-    plane = ControlPlane(tgl_runner=lambda _input, _context: tgl_result("PASS"))
+    plane = ControlPlane(tgl_runner=lambda text, _context: tgl_result("PASS", text))
     task = ControlTask("root", envelope())
     plane.submit(task)
     plane.admit("root")
@@ -356,7 +358,7 @@ def test_merge_ready_requires_successful_tgl_evaluation():
 
 
 def test_merge_ready_rejects_warn_status():
-    plane = ControlPlane(tgl_runner=lambda _input, _context: tgl_result("WARN"))
+    plane = ControlPlane(tgl_runner=lambda text, _context: tgl_result("WARN", text))
     task = ControlTask("root", envelope())
     plane.submit(task)
     plane.admit("root")
@@ -367,7 +369,7 @@ def test_merge_ready_rejects_warn_status():
 
 
 def test_merge_ready_accepts_only_pass_status():
-    plane = ControlPlane(tgl_runner=lambda _input, _context: tgl_result("PASS"))
+    plane = ControlPlane(tgl_runner=lambda text, _context: tgl_result("PASS", text))
     task = ControlTask("root", envelope())
     plane.submit(task)
     plane.admit("root")
@@ -389,10 +391,11 @@ def test_tgl_missing_seal_fails_closed():
 
 
 def test_new_evaluation_replaces_previous_tgl_status():
-    statuses = iter(("PASS", "ESCALATE"))
+    statuses = iter((("PASS", 1), ("ESCALATE", 2)))
 
-    def runner(_input, _context):
-        return tgl_result(next(statuses))
+    def runner(text, _context):
+        status, turn = next(statuses)
+        return tgl_result(status, text, turn)
 
     plane = ControlPlane(tgl_runner=runner)
     task = ControlTask("root", envelope())
@@ -503,7 +506,7 @@ def _public_control_plane_transition_edges() -> set[tuple[str, str]]:
     observed: set[tuple[str, str]] = set()
 
     def fresh(*, side_effect_mode: str = "PROPOSE_ONLY", with_tgl: bool = False):
-        runner = (lambda _input, _context: tgl_result("PASS")) if with_tgl else None
+        runner = (lambda text, _context: tgl_result("PASS", text)) if with_tgl else None
         plane = ControlPlane(tgl_runner=runner)
         task = ControlTask("root", envelope(side_effect_mode=side_effect_mode))
         observed.add(_observe_state_change(task, lambda: plane.submit(task)))
