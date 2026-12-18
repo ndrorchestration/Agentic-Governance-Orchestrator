@@ -42,7 +42,9 @@ def test_expected_source_identity_mismatch_fails_the_gate() -> None:
 
 
 def test_missing_source_identity_fails_when_one_is_expected() -> None:
-    policy = PromotionPolicy(required_gates=(GateRequirement("ci", "quality", expected_source_identity="github-app:x"),))
+    policy = PromotionPolicy(
+        required_gates=(GateRequirement("ci", "quality", expected_source_identity="github-app:x"),)
+    )
     receipt = assess_promotion(_identity(), policy, [_receipt(None)])
     assert receipt.reason_code is PromotionReason.REQUIRED_CHECK_FAILED
 

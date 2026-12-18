@@ -51,7 +51,11 @@ def test_explicit_config_premise_check_overrides_hook_premise_check() -> None:
         seen.append("explicit")
         return True
 
-    hooks = _all_pass_hooks(premise_check_fn=lambda _t, _i: seen.append("hook") or True)
+    def hook(_text, _invariant):
+        seen.append("hook")
+        return True
+
+    hooks = _all_pass_hooks(premise_check_fn=hook)
     IntegratedOrchestrator(OrchestratorConfig(session_id="s", premise_check_fn=explicit, hooks=hooks)).orchestrate_turn(
         "hello", "t1"
     )
