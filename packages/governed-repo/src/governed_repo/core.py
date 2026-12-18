@@ -16,6 +16,7 @@ from typing import Any, Iterable, Optional, Sequence
 class PromotionReason(str, Enum):
     ELIGIBLE_FOR_PROMOTION = "ELIGIBLE_FOR_PROMOTION"
     INPUT_INVALID = "INPUT_INVALID"
+    POLICY_EMPTY = "POLICY_EMPTY"
     STALE_BASE = "STALE_BASE"
     HEAD_IDENTITY_MISMATCH = "HEAD_IDENTITY_MISMATCH"
     REQUIRED_CHECK_MISSING = "REQUIRED_CHECK_MISSING"
@@ -49,6 +50,10 @@ class GateRequirement:
     accepted_conclusions: tuple[str, ...] = ("success",)
     require_head_binding: bool = True
     require_base_binding: bool = False
+    # When set, the receipt must come from exactly this source (for example a
+    # specific GitHub App). Without it, any actor that can post a check with the
+    # right name and conclusion satisfies the gate.
+    expected_source_identity: Optional[str] = None
 
 
 @dataclass(frozen=True)
@@ -187,6 +192,9 @@ def assess_promotion(
         return _invalid(identity, PromotionReason.HOLD)
     if policy.lifecycle_blocked:
         return _invalid(identity, PromotionReason.LIFECYCLE_BLOCKED)
+    # Fail closed: a policy that requires nothing must not be vacuously eligible.
+    if not any(requirement.required for requirement in policy.required_gates):
+        return _invalid(identity, PromotionReason.POLICY_EMPTY)
 
     checked: list[str] = []
     missing: list[str] = []
@@ -206,6 +214,11 @@ def assess_promotion(
             failed.append(requirement.gate_id)
             continue
         if requirement.require_base_binding and receipt.base_sha != identity.base_sha:
+            failed.append(requirement.gate_id)
+            continue
+        if requirement.expected_source_identity is not None and (
+            receipt.source_identity != requirement.expected_source_identity
+        ):
             failed.append(requirement.gate_id)
             continue
         if not _is_terminal(receipt.status):
