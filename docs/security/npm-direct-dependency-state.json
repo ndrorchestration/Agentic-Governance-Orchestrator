@@ -3,7 +3,7 @@
   "evidence_class": "NPM_DIRECT_DEPENDENCY_STATE_V1",
   "purpose": "Fail-closed declaration of the exact root npm dependency surface. Any direct dependency change must deliberately update this record and re-pass NPM Lockfile Validation.",
   "dependencies": {
-    "next": "16.3.8",
+    "next": "16.4.5",
     "react": "18.3.1",
     "react-dom": "18.3.1"
   },
@@ -22,5 +22,16 @@
     "validation": "PR #1266 exact head 7ee7c596aeecbf4b00616b2e894b07476037d1b8 passed the permanent NPM Lockfile Validation, UI Command Center Validation, Python quality, regression, governance, truth/evidence, documentation, custody, and other current hosted gates; local verification also passed the 5-test npm contract, npm ci, npm audit with 0 vulnerabilities, 111/111 UI tests, production build, and diff hygiene.",
     "scientific_state_effect": "NONE"
   },
-  "control_state": "PRE-FREEZE / FAIL-CLOSED / SUCCESSOR COLLECTION NOT AUTHORIZED / N=0"
+  "control_state": "PRE-FREEZE / FAIL-CLOSED / SUCCESSOR COLLECTION NOT AUTHORIZED / N=0",
+  "candidate_scope_adjudication": {
+    "source_pr": 1605,
+    "predecessor_pr": 1480,
+    "candidate_state": "DRAFT_SIGNED_NOT_ADMITTED",
+    "finding": "Current observed GitHub advisory records require Next.js 16.4.5, sharp at least 0.35.5 and source-map-js at least 1.2.2. Candidate lock resolves 16.4.5, 0.35.6 and 1.3.0 respectively.",
+    "proposed_next_pin": "16.4.5",
+    "operator_local_result": "Isolated lock-only resolution and exact byte readback passed; first hosted declaration check rejected stale pin. This change reconciles the required declaration without modifying the test.",
+    "required_admission": "Fresh exact-head hosted validation, all applicable required checks, and separate admission decision. No merge or deployment authorized by this record.",
+    "scientific_state_effect": "NONE",
+    "authorization_effect": "NONE"
+  }
 }
