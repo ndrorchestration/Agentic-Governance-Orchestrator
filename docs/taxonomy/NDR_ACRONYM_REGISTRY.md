@@ -183,6 +183,7 @@ This marked table is generated from `ACRONYM_REGISTRY.v1.json` for project-owned
 |---|---|---|
 | **AAR** | Action Admission Record _(classification: acronym)_ | current |
 | **ACP** | Agent Control Plane _(classification: acronym)_ | current |
+| **AGO** | Agentic Governance Orchestrator _(classification: acronym)_ | current |
 | **AH3** | Adaptive Harmonic-Hierarchical Hybrid _(classification: historical_acronym)_ | historical |
 | **AHG** | Adaptive Harmonic Governance _(classification: acronym)_ | current |
 | **AIMY** | Agentic Iteration Metaconcert YAML _(classification: acronym)_ | current |

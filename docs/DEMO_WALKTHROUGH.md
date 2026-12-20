@@ -1,12 +1,12 @@
-# DGAF Live Demo Walkthrough
+# AGO (formerly DGAF) — bounded demonstration walkthrough
 
-This page is the shortest path for evaluating the public DGAF proof-of-operation without first reading the full research and governance history.
+This page is the shortest path for evaluating the documented DGAF proof-of-operation without first reading the full research and governance history.
 
 ## Open the demo
 
-**Public demo:** [Open the DGAF proof-of-operation demo](https://project-7ybao.vercel.app/demo)
+**Intended hosted entrypoint:** [DGAF proof-of-operation demo](https://project-7ybao.vercel.app/demo)
 
-The page is intentionally usable without authentication.
+The November 14 provider readback in [PR #1564](https://github.com/ndrorchestration/Agentic-Governance-Orchestrator/pull/1564) reported SSO protection. Current anonymous access, uptime and interactive runtime behavior have not been reverified. The cases below describe the retained historical proof, not a fresh hosted execution.
 
 ## What to do first
 
@@ -99,7 +99,7 @@ The currently accepted public proof is bound to:
 - artifact SHA-256: `35a39d19a11d65b7c6af36fe1a6d7e8672636137a66003482d3306505fbe2862`;
 - verifier result: `TEKTITE_PROOF_OF_OPERATION_V1 = PASS`.
 
-A separate fresh unauthenticated browser acceptance confirmed that the public alias loads without login, the allowed action visibly executes and emits a receipt, the revoked-authority action is denied without a receipt, and the six-stage walkthrough remains coherent.
+At the historical proof checkpoint, a separate unauthenticated browser acceptance confirmed that the public alias loads without login, the allowed action visibly executes and emits a receipt, the revoked-authority action is denied without a receipt, and the six-stage walkthrough remains coherent.
 
 ## Claim ceiling
 

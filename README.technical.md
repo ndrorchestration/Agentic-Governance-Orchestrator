@@ -1,16 +1,16 @@
-# DGAF-Framework — Technical Reference
+# Agentic Governance Orchestrator (AGO) — Technical Reference
 
-> **Audience:** engineers, researchers, and contributors working with DGAF implementation and control artifacts.
+> **Audience:** engineers, researchers, and contributors working with AGO implementation and control artifacts.
 >
 > **Evidence boundary:** This reference describes project architecture and implementation surfaces. A design, implementation, passing test, mathematical result, historical attestation, independently validated result, and successful deployment are different evidence states.
 
-DGAF is a framework for governed agent orchestration, evaluation, provenance, and control design. This document provides a technical map; authoritative specifications and current experimental status remain in the linked records.
+**Agentic Governance Orchestrator (AGO)**, formerly DGAF, is an experimental system for governed agent orchestration, evaluation, provenance, and control design. The repository rename does not establish new runtime capability or legal clearance. This document provides a technical map; authoritative specifications and current experimental status remain in the linked records.
 
 For industry-neutral explanations of DGAF-specific terminology, start with [`docs/PUBLIC_TRANSLATION_LAYER.md`](./docs/PUBLIC_TRANSLATION_LAYER.md). For live state, use [`docs/CURRENT_STATE.md`](./docs/CURRENT_STATE.md).
 
 ## Architecture at a glance
 
-DGAF's implementation surfaces include:
+AGO's implementation surfaces include:
 
 - **Control and gates** — project-defined checks and execution constraints.
 - **Runtime components** — routing, evaluation, replay, and constraint implementations.
@@ -22,7 +22,7 @@ DGAF's implementation surfaces include:
 
 ## Project control stack
 
-DGAF uses named gates and controls where a project contract requires explicit evaluation or escalation. Gate names and PASS states are project-local unless supported by additional claim-specific evidence.
+AGO uses named gates and controls where a project contract requires explicit evaluation or escalation. Gate names and PASS states are project-local unless supported by additional claim-specific evidence.
 
 Current specifications: [`docs/gates/`](./docs/gates/)
 
@@ -74,7 +74,7 @@ The accepted sequence is:
 Important semantics:
 
 - catalog membership is not the same as protected-branch requiredness;
-- current protected-main required contexts are separately read as **PPTL CI**, **Governance CI**, and **PR Issue-State Keyword Guard**;
+- current protected-main required contexts are separately read as **PPTL CI**, **Governance CI**, **PR Issue-State Keyword Guard**, **security-scan**, **test (3.10)**, **test (3.11)**, and **test (3.12)**;
 - an unmapped workflow is a coverage gap only;
 - `UNMAPPED` or `UNCLASSIFIED` must not be translated into “non-assurance” without explicit adjudication;
 - catalog coverage remains partial and does not claim exhaustive audit, security, governance, or scientific assurance.
@@ -132,7 +132,7 @@ A successful source/build/CI result does not establish deployment health. A READ
 
 ## Mathematical and research terminology
 
-DGAF uses project-specific mathematical notation in some research tracks. Mathematical notation should be interpreted according to the repository's notation policy and the scope of the associated model; a mathematical property of a model does not automatically describe a deployed system.
+AGO uses project-specific mathematical notation in some research tracks. Mathematical notation should be interpreted according to the repository's notation policy and the scope of the associated model; a mathematical property of a model does not automatically describe a deployed system.
 
 See [`docs/governance/MATHEMATICAL_NOTATION_POLICY_METALLIC_MEANS_2026-08-28.md`](./docs/governance/MATHEMATICAL_NOTATION_POLICY_METALLIC_MEANS_2026-08-28.md).
 

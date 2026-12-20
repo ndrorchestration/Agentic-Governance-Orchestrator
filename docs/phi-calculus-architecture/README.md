@@ -9,7 +9,7 @@
 
 ## Overview
 
-This directory contains the canonical formal specification of the **Phi-Calculus Governance Architecture** — the mathematical foundation underpinning the DGAF-Framework's drift detection, compliance algebra, and multi-agent governance protocols.
+This directory contains the canonical formal specification of the **Phi-Calculus Governance Architecture** — the mathematical foundation underpinning the Agentic Governance Orchestrator (AGO)'s drift detection, compliance algebra, and multi-agent governance protocols.
 
 The model is grounded in Tarski's fixed-point theorem (Knaster–Tarski 1955) and extended with H-Neuron hallucination-suppression dynamics and HDFS 1.0 crystalline clarity invariants.
 
@@ -47,6 +47,6 @@ The model is grounded in Tarski's fixed-point theorem (Knaster–Tarski 1955) an
 
 - Tarski, A. & Knaster, B. (1955). Fixed-point theorem for complete lattices.
 - H-Neuron hallucination-associated neuron literature
-- DGAF-Framework NDR pattern registry
+- AGO NDR pattern registry
 - Prof Prodigy HDFS 1.0 spec (OST-50, integrity target 99.1%)
 - Agent Amethyst Status Reports (reciprocity checks, anti-hallucination safeguards)

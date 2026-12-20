@@ -1,4 +1,4 @@
-# .operations — DGAF Internal Ops Directory
+# .operations — AGO Internal Ops Directory
 
 > **Visibility:** Maintainer-only. Not published governance doctrine.  
 > **Owner roles:** `role.continuity-archive-coordinator` + `role.security-containment-gate`  
@@ -6,7 +6,7 @@
 > **Identity provenance:** historical persona labels resolve through `governance/persona_role_lineage.v1.json`; persona names do not independently grant authority.  
 > **Pattern:** P-14 (Trio Formation Sweep), P-02 (COLLEEN-Trigger-Chain)
 
-This directory contains operational tooling that **runs** the DGAF-Framework repository — automation scripts, audit runners, CI helpers, and session scaffolding. It is distinct from `docs/` which contains published governance doctrine.
+This directory contains operational tooling that **runs** the Agentic Governance Orchestrator (AGO) repository — automation scripts, audit runners, CI helpers, and session scaffolding. It is distinct from `docs/` which contains published governance doctrine.
 
 ---
 
