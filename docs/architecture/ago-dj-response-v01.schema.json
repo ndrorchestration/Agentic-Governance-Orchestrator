@@ -1,0 +1,85 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Resource advisory response V01",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "version",
+    "requestId",
+    "provider",
+    "observedAt",
+    "expiresAt",
+    "sourceIdentity",
+    "status",
+    "executionAllowed",
+    "ramDemandGiB",
+    "diskDemandGiB",
+    "ramReserveGiB",
+    "diskReserveGiB"
+  ],
+  "properties": {
+    "version": {
+      "const": "1"
+    },
+    "requestId": {
+      "type": "string",
+      "minLength": 1
+    },
+    "provider": {
+      "type": "string",
+      "minLength": 1
+    },
+    "observedAt": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "expiresAt": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "sourceIdentity": {
+      "type": "string",
+      "minLength": 1
+    },
+    "status": {
+      "enum": [
+        "DEFER",
+        "REVIEW_ONLY",
+        "REASSESS",
+        "INVALID_INPUT",
+        "ELIGIBLE_FOR_REVIEW"
+      ]
+    },
+    "executionAllowed": {
+      "const": false
+    },
+    "ramDemandGiB": {
+      "type": [
+        "number",
+        "null"
+      ],
+      "minimum": 0
+    },
+    "diskDemandGiB": {
+      "type": [
+        "number",
+        "null"
+      ],
+      "minimum": 0
+    },
+    "ramReserveGiB": {
+      "type": [
+        "number",
+        "null"
+      ],
+      "minimum": 0
+    },
+    "diskReserveGiB": {
+      "type": [
+        "number",
+        "null"
+      ],
+      "minimum": 0
+    }
+  }
+}
