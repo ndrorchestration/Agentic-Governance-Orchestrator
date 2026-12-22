@@ -1,0 +1,63 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "version",
+    "requestId",
+    "scopeRef",
+    "profileRef",
+    "workloadRef",
+    "resourceDomain",
+    "expiresAt",
+    "freeRamGiB",
+    "freeDiskGiB",
+    "ramFloorGiB",
+    "diskFloorGiB"
+  ],
+  "properties": {
+    "version": {
+      "const": "1"
+    },
+    "requestId": {
+      "type": "string",
+      "minLength": 1
+    },
+    "scopeRef": {
+      "type": "string",
+      "minLength": 1
+    },
+    "profileRef": {
+      "type": "string",
+      "minLength": 1
+    },
+    "workloadRef": {
+      "type": "string",
+      "minLength": 1
+    },
+    "resourceDomain": {
+      "type": "string",
+      "minLength": 1
+    },
+    "expiresAt": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "freeRamGiB": {
+      "type": "number",
+      "minimum": 0
+    },
+    "freeDiskGiB": {
+      "type": "number",
+      "minimum": 0
+    },
+    "ramFloorGiB": {
+      "type": "number",
+      "minimum": 0
+    },
+    "diskFloorGiB": {
+      "type": "number",
+      "minimum": 0
+    }
+  }
+}
