@@ -4,4 +4,8 @@
 
 Cases: valid, forged, numeric_authority, wrong_request, wrong_provider, wrong_source, stale, future, expired, overlong, unknown, negative, nan, bool_estimate, ram_floor, ram_short, disk_short, defer, unknown_status, version, naive_timestamp. Every case asserted exact expected status and executionAllowed=false.
 
-Limitations: fixtures omit some required request schema fields; full schema enforcement not tested. Identity string matching is not authentication. Replay resistance, telemetry integrity, actual DGAF admission enforcement, cross-repository adapter, exact-head CI and independent reproduction remain outstanding. No scientific N increment, efficacy, security or High-Assurance claim. No production modification. Next: schema-valid fixtures and strict schema validation, then negative controls at actual authorization boundary.
+Limitations: fixtures omit some required request schema fields; full schema enforcement not tested. Identity string matching is not authentication. Replay resistance, telemetry integrity, actual AGO admission enforcement, cross-repository adapter, exact-head CI and independent reproduction remain outstanding. No scientific N increment, efficacy, security or High-Assurance claim. No production modification. Next: schema-valid fixtures and strict schema validation, then negative controls at actual authorization boundary.
+
+## Identity reconciliation — 2026-12-22
+
+Creator confirms AGO (Agentic Governance Orchestrator) is the current project identity. DGAF references denote historical architecture or evidence only; they do not establish current authority. Existing test evidence remains scoped to its original source. Current canonical component ownership must be verified before integration; no global rename or historical rewrite is authorized by this draft.
