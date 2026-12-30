@@ -25,6 +25,11 @@ PATTERNS = {
 }
 
 FULL_SHA = re.compile(r"(?<![0-9a-f])[0-9a-f]{40}(?![0-9a-f])")
+BLOCKING_SEVERITIES = frozenset({"CRITICAL", "HIGH"})
+
+
+def blocking_findings(findings: list[dict[str, object]]) -> list[dict[str, object]]:
+    return [f for f in findings if str(f.get("severity", "")).upper() in BLOCKING_SEVERITIES]
 
 
 def tracked_files() -> list[Path]:
@@ -208,7 +213,7 @@ def main() -> int:
     print(json.dumps(summary, indent=2, sort_keys=True))
     for finding in findings:
         print(json.dumps(finding, sort_keys=True))
-    return 0
+    return 1 if blocking_findings(findings) else 0
 
 
 if __name__ == "__main__":
