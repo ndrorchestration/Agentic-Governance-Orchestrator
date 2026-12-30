@@ -90,3 +90,41 @@ def test_explicit_340_math_correction_is_not_flagged():
     )
     findings = MODULE.semantic_findings(Path("docs/current.md"), text, "0" * 40)
     assert not any(f["type"] == "340_claim_status_language" for f in findings)
+
+
+def test_blocking_findings_filters_critical_and_high_only():
+    sample = [
+        {"severity": "REVIEW", "type": "workflow_literal_40hex_review"},
+        {"severity": "HIGH", "type": "340_claim_status_language"},
+        {"severity": "CRITICAL", "type": "workflow_historical_commit_binding"},
+    ]
+    blocked = MODULE.blocking_findings(sample)
+    assert [f["severity"] for f in blocked] == ["HIGH", "CRITICAL"]
+
+
+def test_main_fails_closed_on_critical_or_high_findings(tmp_path, monkeypatch):
+    wf = tmp_path / ".github" / "workflows" / "bad.yml"
+    wf.parent.mkdir(parents=True)
+    wf.write_text("EXPECTED_COMMIT=e1f077fec746acd6066db689ef40db000e027f2f\n", encoding="utf-8")
+    monkeypatch.chdir(tmp_path)
+    monkeypatch.setattr(MODULE, "tracked_files", lambda: [Path(".github/workflows/bad.yml")])
+    monkeypatch.setattr(MODULE.subprocess, "check_output", lambda *args, **kwargs: ("a" * 40) + "\n")
+
+    exit_code = MODULE.main()
+
+    assert exit_code == 1
+    assert (tmp_path / "full_repo_audit.json").exists()
+
+
+def test_main_succeeds_on_review_only_or_clean_findings(tmp_path, monkeypatch):
+    wf = tmp_path / ".github" / "workflows" / "review_only.yml"
+    wf.parent.mkdir(parents=True)
+    wf.write_text("env:\n  EXPECTED_SOURCE_SHA: 1234567890abcdef1234567890abcdef12345678\n", encoding="utf-8")
+    monkeypatch.chdir(tmp_path)
+    monkeypatch.setattr(MODULE, "tracked_files", lambda: [Path(".github/workflows/review_only.yml")])
+    monkeypatch.setattr(MODULE.subprocess, "check_output", lambda *args, **kwargs: ("b" * 40) + "\n")
+
+    exit_code = MODULE.main()
+
+    assert exit_code == 0
+    assert (tmp_path / "full_repo_audit.json").exists()
